@@ -18,9 +18,12 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     FRONTEND_ORIGIN: str = "http://localhost:5173"
+    FRONTEND_URL: str | None = None
+    CORS_ORIGINS: str | None = None
 
     class Config:
         env_file = ".env"
+
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod

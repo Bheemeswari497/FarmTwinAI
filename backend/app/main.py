@@ -38,16 +38,21 @@ app = FastAPI(
 allowed_origins = {
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 }
-if settings.FRONTEND_ORIGIN:
-    for origin in settings.FRONTEND_ORIGIN.split(","):
-        cleaned = origin.strip().rstrip("/")
-        if cleaned:
-            allowed_origins.add(cleaned)
+
+for env_var in (settings.FRONTEND_ORIGIN, settings.FRONTEND_URL, settings.CORS_ORIGINS):
+    if env_var:
+        for origin in env_var.split(","):
+            cleaned = origin.strip().rstrip("/")
+            if cleaned:
+                allowed_origins.add(cleaned)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(allowed_origins),
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -74,6 +79,8 @@ app.include_router(disease.router)
 app.include_router(admin.router)
 
 
+@app.get("/health", tags=["System"])
 @app.get("/api/health", tags=["System"])
 def health_check():
     return {"status": "ok", "service": settings.APP_NAME}
+
