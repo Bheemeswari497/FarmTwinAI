@@ -1,0 +1,26 @@
+# Environments and Secrets
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+
+# Python & Backend
+__pycache__/
+*.pyc
+farmtwin.db
+venv/
+.venv/
+backend/app/uploads/*
+!backend/app/uploads/.gitkeep
+
+# Frontend & Build
+node_modules/
+dist/
+.env.local
+
+# OS & IDE
+.DS_Store
+.vscode/
+.idea/
+

@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply scroll-smooth; }
+  body {
+    @apply font-body bg-parchment-50 text-loam-950 transition-colors duration-300;
+  }
+  html.dark body {
+    @apply bg-loam-950 text-parchment-100;
+  }
+  h1, h2, h3, h4 { @apply font-display; }
+  ::selection { @apply bg-sensor-500/30; }
+
+  /* visible keyboard focus, respected everywhere */
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid theme('colors.sensor.500');
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/60 dark:bg-loam-800/50 backdrop-blur-xl border border-black/5 dark:border-white/10 rounded-2xl shadow-glass;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-chloro-500 hover:bg-chloro-600 text-loam-950 font-semibold px-5 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-loam-600/40 dark:border-white/15 hover:bg-black/5 dark:hover:bg-white/5 text-inherit font-medium px-5 py-2.5 transition-colors;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-alert-500/10 text-alert-500 hover:bg-alert-500/20 font-medium px-4 py-2 transition-colors;
+  }
+  .input-field {
+    @apply w-full rounded-xl border border-loam-600/30 dark:border-white/10 bg-white/70 dark:bg-loam-900/60 px-4 py-2.5 text-sm placeholder:text-loam-600/50 dark:placeholder:text-parchment-200/30 focus:border-sensor-500 focus:ring-1 focus:ring-sensor-500 transition-colors outline-none;
+  }
+  .label-text {
+    @apply text-xs font-medium uppercase tracking-wide text-loam-700/70 dark:text-parchment-200/60 mb-1.5 block;
+  }
+  .stat-value {
+    @apply font-mono text-2xl md:text-3xl font-semibold;
+  }
+  .section-title {
+    @apply font-display text-lg font-semibold tracking-tight;
+  }
+  /* Signature element: the "twin scan" — a thin sensor-cyan sweep that
+     evokes a digital twin scanning the physical farm, used sparingly
+     behind hero/header surfaces only. */
+  .twin-scan-surface {
+    @apply relative overflow-hidden;
+  }
+  .twin-scan-surface::before {
+    content: '';
+    @apply absolute inset-x-0 h-24 bg-gradient-to-b from-sensor-500/0 via-sensor-500/15 to-sensor-500/0 pointer-events-none;
+    animation: scan 5s linear infinite;
+  }
+  .twin-grid-bg {
+    background-image: theme('backgroundImage.twin-grid');
+    background-size: theme('backgroundSize.grid-24');
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

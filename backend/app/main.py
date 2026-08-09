@@ -1,0 +1,79 @@
+"""
+FarmTwin AI — FastAPI application entrypoint.
+
+Run locally:
+    uvicorn app.main:app --reload
+
+On first run this creates all tables (SQLite by default, or Postgres/Supabase
+if DATABASE_URL is set in .env). See database/schema.sql for the equivalent
+production DDL if you'd rather manage migrations by hand.
+"""
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.core.config import get_settings
+from app.db.database import Base, engine
+from app.models import user, farm, soil_reading, notification, crop, marketplace, disease_prediction  # noqa: F401
+from app.routers import auth, farms, dashboard, soil, weather, notifications, crops, marketplace as marketplace_router, analytics, reports, disease, admin
+from app.services.crop_seed import seed_crops_if_empty
+
+settings = get_settings()
+
+Base.metadata.create_all(bind=engine)
+
+from app.db.database import SessionLocal  # noqa: E402
+from app.crud.marketplace import repair_miscategorized_listings  # noqa: E402
+with SessionLocal() as _db:
+    seed_crops_if_empty(_db)
+    repair_miscategorized_listings(_db)
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    description="Digital Twin & Smart Farm Intelligence Platform API",
+    version="0.1.0",
+)
+
+allowed_origins = {
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+}
+if settings.FRONTEND_ORIGIN:
+    for origin in settings.FRONTEND_ORIGIN.split(","):
+        cleaned = origin.strip().rstrip("/")
+        if cleaned:
+            allowed_origins.add(cleaned)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=list(allowed_origins),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
+)
+
+
+UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "uploads")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
+
+app.include_router(auth.router)
+app.include_router(farms.router)
+app.include_router(dashboard.router)
+app.include_router(soil.router)
+app.include_router(weather.router)
+app.include_router(weather.farm_alias_router)
+app.include_router(notifications.router)
+app.include_router(crops.router)
+app.include_router(marketplace_router.router)
+app.include_router(analytics.router)
+app.include_router(reports.router)
+app.include_router(disease.router)
+app.include_router(admin.router)
+
+
+@app.get("/api/health", tags=["System"])
+def health_check():
+    return {"status": "ok", "service": settings.APP_NAME}
