@@ -91,7 +91,7 @@ export default function Login() {
     setServerError('');
     setLoading(true);
     try {
-      await login(data.email, data.password);
+      await login(data.email.trim(), data.password);
       toast('Welcome back!', 'success');
       navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {

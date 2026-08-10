@@ -24,7 +24,7 @@ export default function Register() {
     setServerError('');
     setLoading(true);
     try {
-      await registerUser(data.full_name, data.email, data.password, data.phone);
+      await registerUser(data.full_name.trim(), data.email.trim(), data.password, data.phone?.trim());
       toast('Account created — welcome to FarmTwin AI!', 'success');
       navigate('/dashboard', { replace: true });
     } catch (err) {

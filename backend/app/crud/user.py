@@ -1,3 +1,4 @@
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.models.user import User
 from app.schemas.user import UserCreate
@@ -5,7 +6,10 @@ from app.core.security import hash_password
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
-    return db.query(User).filter(User.email == email).first()
+    if not email:
+        return None
+    clean_email = email.strip().lower()
+    return db.query(User).filter(func.lower(User.email) == clean_email).first()
 
 
 def get_user_by_id(db: Session, user_id: int) -> User | None:
@@ -13,15 +17,19 @@ def get_user_by_id(db: Session, user_id: int) -> User | None:
 
 
 def get_user_by_phone(db: Session, phone: str) -> User | None:
-    return db.query(User).filter(User.phone == phone).first()
+    if not phone:
+        return None
+    clean_phone = phone.strip()
+    return db.query(User).filter(User.phone == clean_phone).first()
 
 
 def create_user(db: Session, payload: UserCreate) -> User:
+    clean_email = payload.email.strip().lower()
     user = User(
-        full_name=payload.full_name,
-        email=payload.email,
+        full_name=payload.full_name.strip(),
+        email=clean_email,
         hashed_password=hash_password(payload.password),
-        phone=payload.phone,
+        phone=payload.phone.strip() if payload.phone else None,
         auth_provider="local",
     )
     db.add(user)
