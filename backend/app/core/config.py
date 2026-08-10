@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     FRONTEND_URL: str | None = None
     CORS_ORIGINS: str | None = None
 
+    # Firebase configuration (optional)
+    FIREBASE_PROJECT_ID: str | None = None
+    FIREBASE_CLIENT_EMAIL: str | None = None
+    FIREBASE_PRIVATE_KEY: str | None = None
+
     class Config:
         env_file = ".env"
 
