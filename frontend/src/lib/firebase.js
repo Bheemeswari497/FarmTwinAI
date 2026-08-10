@@ -8,25 +8,34 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 
+function cleanEnv(val) {
+  if (!val) return '';
+  let str = String(val).trim();
+  if ((str.startsWith('"') && str.endsWith('"')) || (str.startsWith("'") && str.endsWith("'"))) {
+    str = str.slice(1, -1).trim();
+  }
+  return str;
+}
+
 export function getMissingFirebaseVars() {
   const missing = [];
-  if (!import.meta.env.VITE_FIREBASE_API_KEY?.trim()) missing.push('VITE_FIREBASE_API_KEY');
-  if (!import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim()) missing.push('VITE_FIREBASE_AUTH_DOMAIN');
-  if (!import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim()) missing.push('VITE_FIREBASE_PROJECT_ID');
-  if (!import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim()) missing.push('VITE_FIREBASE_STORAGE_BUCKET');
-  if (!import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim()) missing.push('VITE_FIREBASE_MESSAGING_SENDER_ID');
-  if (!import.meta.env.VITE_FIREBASE_APP_ID?.trim()) missing.push('VITE_FIREBASE_APP_ID');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_API_KEY)) missing.push('VITE_FIREBASE_API_KEY');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN)) missing.push('VITE_FIREBASE_AUTH_DOMAIN');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID)) missing.push('VITE_FIREBASE_PROJECT_ID');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET)) missing.push('VITE_FIREBASE_STORAGE_BUCKET');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID)) missing.push('VITE_FIREBASE_MESSAGING_SENDER_ID');
+  if (!cleanEnv(import.meta.env.VITE_FIREBASE_APP_ID)) missing.push('VITE_FIREBASE_APP_ID');
   return missing;
 }
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+  apiKey: cleanEnv(import.meta.env.VITE_FIREBASE_API_KEY),
+  authDomain: cleanEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  projectId: cleanEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  storageBucket: cleanEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
+  messagingSenderId: cleanEnv(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+  appId: cleanEnv(import.meta.env.VITE_FIREBASE_APP_ID),
+  measurementId: cleanEnv(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID),
 };
 
 const missingVars = getMissingFirebaseVars();
@@ -34,7 +43,7 @@ export const isFirebaseConfigured = missingVars.length === 0;
 
 if (!isFirebaseConfigured) {
   console.warn(
-    `[Firebase Auth] Firebase environment variables are missing (${missingVars.join(', ')}). Phone OTP will be disabled until frontend/.env is configured.`
+    `[Firebase Auth] Firebase environment variables are missing (${missingVars.join(', ')}). Phone OTP will be disabled until frontend environment variables are configured.`
   );
 }
 
@@ -53,5 +62,3 @@ if (isFirebaseConfigured) {
 }
 
 export const auth = authInstance;
-
-

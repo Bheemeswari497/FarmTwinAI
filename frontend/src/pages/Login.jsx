@@ -151,6 +151,8 @@ export default function Login() {
         friendlyMsg = 'Invalid phone number format. Please check your number.';
       } else if (err.code === 'auth/too-many-requests') {
         friendlyMsg = 'Too many OTP requests. Please try again later.';
+      } else if (err.code === 'auth/api-key-not-valid' || err.code === 'auth/invalid-api-key' || err.message?.includes('api-key-not-valid')) {
+        friendlyMsg = 'Firebase API Key is invalid. Please update VITE_FIREBASE_API_KEY in Vercel environment variables with your valid key from Firebase Console.';
       } else if (err.message) {
         friendlyMsg = err.message;
       }

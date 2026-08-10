@@ -2,7 +2,16 @@ import axios from 'axios';
 
 // Point this at your FastAPI backend. In production, set VITE_API_URL
 // as a build-time env var (e.g. on Vercel) to your Render backend URL.
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+function getCleanApiUrl() {
+  const raw = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  let str = String(raw).trim();
+  if ((str.startsWith('"') && str.endsWith('"')) || (str.startsWith("'") && str.endsWith("'"))) {
+    str = str.slice(1, -1).trim();
+  }
+  return str.replace(/\/+$/, '');
+}
+
+const baseURL = getCleanApiUrl();
 
 const api = axios.create({ baseURL });
 
