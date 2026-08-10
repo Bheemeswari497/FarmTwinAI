@@ -22,7 +22,11 @@ def _normalize_database_url(url: str) -> str:
     if url.startswith("postgres://"):
         # Some providers (Heroku-style) use the old "postgres://" scheme.
         url = "postgresql://" + url[len("postgres://"):]
-    if url.startswith("postgresql://"):
+    if url.startswith("postgresql+psycopg2://"):
+        url = "postgresql+psycopg://" + url[len("postgresql+psycopg2://"):]
+    elif url.startswith("postgres+psycopg2://"):
+        url = "postgresql+psycopg://" + url[len("postgres+psycopg2://"):]
+    elif url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://"):]
     return url
 

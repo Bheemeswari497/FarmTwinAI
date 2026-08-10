@@ -9,30 +9,44 @@ if DATABASE_URL is set in .env). See database/schema.sql for the equivalent
 production DDL if you'd rather manage migrations by hand.
 """
 import os
+import logging
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import get_settings
-from app.db.database import Base, engine
+from app.db.database import Base, engine, SessionLocal
 from app.models import user, farm, soil_reading, notification, crop, marketplace, disease_prediction  # noqa: F401
 from app.routers import auth, farms, dashboard, soil, weather, notifications, crops, marketplace as marketplace_router, analytics, reports, disease, admin
 from app.services.crop_seed import seed_crops_if_empty
+from app.crud.marketplace import repair_miscategorized_listings
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("farmtwin")
 
 settings = get_settings()
 
-Base.metadata.create_all(bind=engine)
 
-from app.db.database import SessionLocal  # noqa: E402
-from app.crud.marketplace import repair_miscategorized_listings  # noqa: E402
-with SessionLocal() as _db:
-    seed_crops_if_empty(_db)
-    repair_miscategorized_listings(_db)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("Initializing database schema and initial data...")
+    try:
+        Base.metadata.create_all(bind=engine)
+        with SessionLocal() as _db:
+            seed_crops_if_empty(_db)
+            repair_miscategorized_listings(_db)
+        logger.info("Database initialization completed successfully.")
+    except Exception as exc:
+        logger.error(f"Database initialization encountered an error: {exc}")
+    yield
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     description="Digital Twin & Smart Farm Intelligence Platform API",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 allowed_origins = {
