@@ -20,22 +20,17 @@ function cleanEnv(val) {
 export function getMissingFirebaseVars() {
   const missing = [];
   if (!cleanEnv(import.meta.env.VITE_FIREBASE_API_KEY)) missing.push('VITE_FIREBASE_API_KEY');
-  if (!cleanEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN)) missing.push('VITE_FIREBASE_AUTH_DOMAIN');
-  if (!cleanEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID)) missing.push('VITE_FIREBASE_PROJECT_ID');
-  if (!cleanEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET)) missing.push('VITE_FIREBASE_STORAGE_BUCKET');
-  if (!cleanEnv(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID)) missing.push('VITE_FIREBASE_MESSAGING_SENDER_ID');
-  if (!cleanEnv(import.meta.env.VITE_FIREBASE_APP_ID)) missing.push('VITE_FIREBASE_APP_ID');
   return missing;
 }
 
 const firebaseConfig = {
   apiKey: cleanEnv(import.meta.env.VITE_FIREBASE_API_KEY),
-  authDomain: cleanEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
-  projectId: cleanEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID),
-  storageBucket: cleanEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
-  messagingSenderId: cleanEnv(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
-  appId: cleanEnv(import.meta.env.VITE_FIREBASE_APP_ID),
-  measurementId: cleanEnv(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID),
+  authDomain: cleanEnv(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN) || 'farmtwin-ai.firebaseapp.com',
+  projectId: cleanEnv(import.meta.env.VITE_FIREBASE_PROJECT_ID) || 'farmtwin-ai',
+  storageBucket: cleanEnv(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET) || 'farmtwin-ai.firebasestorage.app',
+  messagingSenderId: cleanEnv(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID) || '404871827577',
+  appId: cleanEnv(import.meta.env.VITE_FIREBASE_APP_ID) || '1:404871827577:web:01794a8ba0320672a344a8',
+  measurementId: cleanEnv(import.meta.env.VITE_FIREBASE_MEASUREMENT_ID) || 'G-SFHZD0GGQV',
 };
 
 const missingVars = getMissingFirebaseVars();
@@ -43,7 +38,7 @@ export const isFirebaseConfigured = missingVars.length === 0;
 
 if (!isFirebaseConfigured) {
   console.warn(
-    `[Firebase Auth] Firebase environment variables are missing (${missingVars.join(', ')}). Phone OTP will be disabled until frontend environment variables are configured.`
+    `[Firebase Auth] Firebase API key is missing (${missingVars.join(', ')}). Phone OTP will be disabled until VITE_FIREBASE_API_KEY environment variable is set.`
   );
 }
 

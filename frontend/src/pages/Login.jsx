@@ -35,10 +35,16 @@ export default function Login() {
 
   const timerRef = useRef(null);
 
-  // Clean up timer on unmount
+  // Clean up timer and reCAPTCHA on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
+      if (window.recaptchaVerifier) {
+        try {
+          window.recaptchaVerifier.clear();
+        } catch (_) {}
+        window.recaptchaVerifier = null;
+      }
     };
   }, []);
 
@@ -146,13 +152,27 @@ export default function Login() {
       toast(`OTP sent to ${formattedPhone}`, 'success');
     } catch (err) {
       console.error('Firebase Send OTP Error:', err);
+      if (window.recaptchaVerifier) {
+        try {
+          window.recaptchaVerifier.clear();
+        } catch (_) {}
+        window.recaptchaVerifier = null;
+      }
       let friendlyMsg = 'Failed to send OTP. Please try again.';
-      if (err.code === 'auth/invalid-phone-number') {
-        friendlyMsg = 'Invalid phone number format. Please check your number.';
+      if (err.code === 'auth/operation-not-allowed') {
+        friendlyMsg = 'Phone Authentication is not enabled in Firebase Console. Please enable Phone provider under Authentication -> Sign-in method.';
+      } else if (err.code === 'auth/invalid-phone-number') {
+        friendlyMsg = 'Invalid phone number format. Please check your 10-digit mobile number.';
       } else if (err.code === 'auth/too-many-requests') {
-        friendlyMsg = 'Too many OTP requests. Please try again later.';
+        friendlyMsg = 'Too many OTP requests. Please wait a few minutes and try again.';
+      } else if (err.code === 'auth/captcha-check-failed') {
+        friendlyMsg = 'reCAPTCHA verification failed. Please try again.';
+      } else if (err.code === 'auth/quota-exceeded') {
+        friendlyMsg = 'SMS quota exceeded for this Firebase project. Please try again later.';
+      } else if (err.code === 'auth/network-request-failed') {
+        friendlyMsg = 'Network error. Please check your internet connection and try again.';
       } else if (err.code === 'auth/api-key-not-valid' || err.code === 'auth/invalid-api-key' || err.message?.includes('api-key-not-valid')) {
-        friendlyMsg = 'Firebase API Key is invalid. Please update VITE_FIREBASE_API_KEY in Vercel environment variables with your valid key from Firebase Console.';
+        friendlyMsg = 'Firebase API Key is invalid. Please update VITE_FIREBASE_API_KEY in environment variables.';
       } else if (err.message) {
         friendlyMsg = err.message;
       }
@@ -192,7 +212,9 @@ export default function Login() {
       if (err.code === 'auth/invalid-verification-code') {
         friendlyMsg = 'Incorrect OTP code. Please enter the valid 6-digit code.';
       } else if (err.code === 'auth/code-expired') {
-        friendlyMsg = 'OTP has expired. Click "Resend OTP" to get a new code.';
+        friendlyMsg = 'OTP has expired. Click "Resend OTP" to request a new verification code.';
+      } else if (err.code === 'auth/network-request-failed') {
+        friendlyMsg = 'Network error during OTP verification. Please check your internet connection.';
       } else if (err.response?.data?.detail) {
         friendlyMsg = err.response.data.detail;
       }
