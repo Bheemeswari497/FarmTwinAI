@@ -160,13 +160,19 @@ export default function Login() {
       }
       let friendlyMsg = 'Failed to send OTP. Please try again.';
       if (err.code === 'auth/operation-not-allowed') {
-        friendlyMsg = 'Phone Authentication is not enabled in Firebase Console. Please enable Phone provider under Authentication -> Sign-in method.';
-      } else if (err.code === 'auth/invalid-phone-number') {
+        if (err.message?.includes('region') || err.message?.includes('SMS unable to be sent until this region enabled')) {
+          friendlyMsg = 'SMS sending is not enabled for region (+91) in Firebase Console. Please enable India (+91) under Firebase Console → Authentication → Settings → SMS Region Policy.';
+        } else {
+          friendlyMsg = 'Phone Authentication operation is not allowed by Firebase project settings. Please check Sign-in method & SMS Region Policy in Firebase Console.';
+        }
+      } else if (err.code === 'auth/app-not-authorized' || err.code === 'auth/unauthorized-domain' || err.message?.includes('authorized domain') || err.message?.includes('domain')) {
+        friendlyMsg = 'Domain farm-twin-ai.vercel.app is not authorized in Firebase Console. Please add it under Authentication → Settings → Authorized domains.';
+      } else if (err.code === 'auth/invalid-phone-number' || err.code === 'auth/missing-phone-number') {
         friendlyMsg = 'Invalid phone number format. Please check your 10-digit mobile number.';
       } else if (err.code === 'auth/too-many-requests') {
         friendlyMsg = 'Too many OTP requests. Please wait a few minutes and try again.';
       } else if (err.code === 'auth/captcha-check-failed') {
-        friendlyMsg = 'reCAPTCHA verification failed. Please try again.';
+        friendlyMsg = 'reCAPTCHA verification failed. Please refresh and try again.';
       } else if (err.code === 'auth/quota-exceeded') {
         friendlyMsg = 'SMS quota exceeded for this Firebase project. Please try again later.';
       } else if (err.code === 'auth/network-request-failed') {
@@ -211,6 +217,8 @@ export default function Login() {
       let friendlyMsg = 'Invalid OTP. Please check and try again.';
       if (err.code === 'auth/invalid-verification-code') {
         friendlyMsg = 'Incorrect OTP code. Please enter the valid 6-digit code.';
+      } else if (err.code === 'auth/missing-verification-code') {
+        friendlyMsg = 'Please enter the 6-digit verification code.';
       } else if (err.code === 'auth/code-expired') {
         friendlyMsg = 'OTP has expired. Click "Resend OTP" to request a new verification code.';
       } else if (err.code === 'auth/network-request-failed') {
